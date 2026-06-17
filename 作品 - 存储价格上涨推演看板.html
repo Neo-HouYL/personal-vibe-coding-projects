@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>平板市场5年战略模拟看板 v3 - 商务推演版</title>
+    <style>
+        :root {
+            --bg-canvas: #f4f5f7;
+            --bg-panel: #ffffff;
+            --bg-subtle: #fafbfc;
+            --bg-soft: #f7f9fb;
+            --border-subtle: #e5e7eb;
+            --border-medium: #d1d5db;
+            --text-primary: #18181b;
+            --text-secondary: #52525b;
+            --text-tertiary: #71717a;
+            --text-muted: #a1a1aa;
+            --accent: #e88c00;
+            --accent-hover: #c65d17;
+            --accent-soft: #fef4e6;
+            --accent-line: #f3d6a3;
+            --positive: #4e856a;
+            --negative: #c65d17;
+            --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+            --shadow-md: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.04);
+            --shadow-lg: 0 4px 16px rgba(15, 23, 42, 0.06), 0 12px 32px rgba(15, 23, 42, 0.06);
+            --c-rust: #c65d17;
+            --c-orange: #e88c00;
+            --c-yellow: #f7c030;
+            --c-dk-teal: #4e856a;
+            --c-lt-teal: #7ab6a2;
+            --c-black: #2c2c2e;
+            --c-dk-grey: #4a4a4d;
+            --c-grey: #a8a9ad;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif; }
+        html { font-size: 14px; }
+        body { background-color: var(--bg-canvas); color: var(--text-primary); display: flex; height: 100vh; overflow: hidden; font-feature-settings: "tnum" 1, "lnum" 1; }
+
+        /* ============ 左侧 ============ */
+        .sidebar { width: 380px; background-color: var(--bg-panel); border-right: 1px solid var(--border-subtle); padding: 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 24px; z-index: 10; }
+        .sidebar::-webkit-scrollbar { width: 6px; }
+        .sidebar::-webkit-scrollbar-track { background: transparent; }
+        .sidebar::-webkit-scrollbar-thumb { background: var(--border-subtle); border-radius: 3px; }
+
+        .section-title { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: var(--text-tertiary); text-transform: uppercase; display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+        .section-title::before { content: ''; display: inline-block; width: 3px; height: 14px; background: var(--accent); border-radius: 2px; }
+        .section { display: flex; flex-direction: column; gap: 14px; }
+
+        .control-group { display: flex; flex-direction: column; gap: 8px; }
+        .control-header { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 500; color: var(--text-secondary); }
+
+        .value-display { font-family: "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace; font-size: 13px; font-weight: 600; color: var(--accent-hover); background: var(--accent-soft); padding: 3px 10px; border-radius: 5px; min-width: 50px; text-align: center; }
+
+        input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 4px; background: var(--border-subtle); border-radius: 2px; outline: none; cursor: pointer; }
+        input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 16px; height: 16px; background: var(--bg-panel); border: 2px solid var(--accent); border-radius: 50%; cursor: pointer; box-shadow: var(--shadow-sm); transition: transform 0.15s ease; }
+        input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+        input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; background: var(--bg-panel); border: 2px solid var(--accent); border-radius: 50%; cursor: pointer; box-shadow: var(--shadow-sm); }
+        .range-bounds { display: flex; justify-content: space-between; font-size: 10px; color: var(--text-muted); font-family: "SF Mono", monospace; margin-top: -2px; }
+
+        .elasticity-grid { display: flex; flex-direction: column; gap: 1px; background: var(--border-subtle); border-radius: 6px; overflow: hidden; border: 1px solid var(--border-subtle); }
+        .elasticity-row { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; padding: 7px 12px; background: var(--bg-panel); transition: background 0.15s ease; }
+        .elasticity-row:hover { background: var(--bg-soft); }
+        .elasticity-row .band-label { display: flex; align-items: center; gap: 8px; color: var(--text-secondary); font-weight: 500; }
+        .band-dot { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+        input[type="number"] { width: 64px; border: 1px solid var(--border-medium); padding: 4px 8px; border-radius: 4px; text-align: right; outline: none; font-size: 12.5px; font-family: "SF Mono", monospace; font-weight: 600; color: var(--text-primary); background: var(--bg-panel); transition: border-color 0.15s ease, box-shadow 0.15s ease; }
+        input[type="number"]:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(232, 140, 0, 0.12); }
+
+        .info-box { background-color: var(--bg-soft); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 12px; font-size: 11.5px; color: var(--text-secondary); line-height: 1.6; }
+        .info-box .info-title { color: var(--text-primary); font-weight: 600; font-size: 12px; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+        .info-box .info-title::before { content: 'ⓘ'; color: var(--accent); font-size: 13px; }
+        .info-box .info-row { margin-top: 4px; }
+
+        /* 战略备注 */
+        .notes-section { margin-top: auto; display: flex; flex-direction: column; gap: 14px; }
+        .storage-ref-box { background: linear-gradient(135deg, var(--accent-soft) 0%, #fff8ed 100%); border: 1px solid var(--accent-line); border-radius: 10px; padding: 14px; }
+        .storage-ref-title { font-weight: 700; font-size: 12px; color: var(--text-primary); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
+        .storage-ref-title::after { content: '26Q2 vs 24Q4'; font-size: 10px; font-weight: 600; color: var(--accent-hover); background: rgba(255,255,255,0.6); padding: 2px 6px; border-radius: 3px; letter-spacing: 0; }
+        .storage-ref-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+        .storage-ref-list li { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; background: rgba(255,255,255,0.6); border-radius: 6px; font-size: 12px; cursor: pointer; transition: all 0.15s ease; border: 1px solid transparent; }
+        .storage-ref-list li:hover { background: rgba(255,255,255,0.95); border-color: var(--accent); transform: translateX(2px); }
+        .storage-ref-list li.active { background: rgba(255,255,255,1); border-color: var(--accent); box-shadow: 0 0 0 2px rgba(232, 140, 0, 0.15); }
+        .storage-ref-list .config { color: var(--text-secondary); font-family: "SF Mono", monospace; font-weight: 500; }
+        .storage-ref-list .delta { color: var(--accent-hover); font-weight: 700; font-family: "SF Mono", monospace; }
+        .storage-ref-hint { font-size: 10.5px; color: var(--text-muted); margin-top: 8px; text-align: center; font-style: italic; }
+
+        /* ============ 主区 ============ */
+        .main-content { flex: 1; padding: 24px 32px 28px; display: flex; flex-direction: column; gap: 18px; overflow-y: auto; background: var(--bg-canvas); }
+        .header { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+        .header-titles { flex: 1; min-width: 280px; }
+        .header h1 { font-size: 22px; font-weight: 700; color: var(--text-primary); margin-bottom: 4px; letter-spacing: -0.01em; }
+        .header .subtitle { color: var(--text-tertiary); font-size: 13px; }
+        .header-actions { display: flex; align-items: center; gap: 12px; }
+
+        .baseline-btn { background: var(--bg-panel); border: 1px solid var(--border-medium); padding: 8px 14px; border-radius: 8px; font-size: 12px; font-weight: 600; color: var(--text-secondary); cursor: pointer; transition: all 0.15s ease; display: flex; align-items: center; gap: 6px; }
+        .baseline-btn:hover { border-color: var(--accent); color: var(--accent); }
+        .baseline-btn.has-baseline { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-hover); }
+        .baseline-btn .icon { font-size: 14px; }
+
+        .metrics-cards { display: flex; gap: 12px; flex-shrink: 0; flex-wrap: wrap; }
+        .metric-card { background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 12px 16px; min-width: 130px; box-shadow: var(--shadow-sm); position: relative; overflow: hidden; }
+        .metric-card.highlight::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--accent); }
+        .metric-card h3 { font-size: 10.5px; color: var(--text-tertiary); margin-bottom: 4px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; }
+        .metric-card .value { font-size: 21px; font-weight: 700; color: var(--text-primary); font-feature-settings: "tnum" 1; letter-spacing: -0.02em; }
+        .metric-card.highlight .value { color: var(--accent); }
+        .metric-card .meta { font-size: 10.5px; color: var(--text-muted); margin-top: 2px; font-family: "SF Mono", monospace; }
+        .metric-card .meta.delta-positive { color: var(--positive); }
+        .metric-card .meta.delta-negative { color: var(--negative); }
+
+        /* Content Card with Tabs */
+        .content-card { background: var(--bg-panel); border: 1px solid var(--border-subtle); border-radius: 12px; box-shadow: var(--shadow-md); flex: 1; display: flex; flex-direction: column; min-height: 480px; overflow: hidden; }
+
+        .tabs { display: flex; padding: 0 24px; gap: 4px; border-bottom: 1px solid var(--border-subtle); }
+        .tab { padding: 14px 16px; font-size: 13px; font-weight: 500; color: var(--text-tertiary); background: none; border: none; cursor: pointer; position: relative; transition: color 0.15s ease; }
+        .tab:hover { color: var(--text-secondary); }
+        .tab.active { color: var(--text-primary); font-weight: 600; }
+        .tab.active::after { content: ''; position: absolute; bottom: -1px; left: 12px; right: 12px; height: 2px; background: var(--accent); border-radius: 2px 2px 0 0; }
+        .tab-meta { font-size: 11px; color: var(--text-muted); padding: 14px 0 14px 8px; margin-left: auto; font-style: italic; }
+
+        .tab-panel { display: none; flex: 1; flex-direction: column; padding: 20px 28px 16px; }
+        .tab-panel.active { display: flex; }
+
+        .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .panel-title { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+        .panel-subtitle { font-size: 11px; color: var(--text-tertiary); }
+
+        /* ===== Tab 1: 销量结构 ===== */
+        .chart-area { flex: 1; display: flex; align-items: flex-end; justify-content: space-around; position: relative; padding: 36px 50px 8px 50px; margin-top: 8px; }
+        .y-axis-labels { position: absolute; left: 8px; top: 36px; bottom: 8px; width: 36px; display: flex; flex-direction: column; justify-content: space-between; font-size: 10px; color: var(--text-muted); font-family: "SF Mono", monospace; text-align: right; }
+
+        .bar-group { display: flex; flex-direction: column; align-items: center; width: 90px; position: relative; height: 100%; justify-content: flex-end; gap: 4px; }
+        .stack-container { width: 56px; display: flex; flex-direction: column; justify-content: flex-end; position: relative; transition: height 0.4s cubic-bezier(0.16, 1, 0.3, 1); border-radius: 4px 4px 0 0; overflow: hidden; }
+        .total-label { font-weight: 700; font-size: 15px; color: var(--text-primary); font-feature-settings: "tnum" 1; letter-spacing: -0.01em; padding: 2px 6px; background: var(--bg-soft); border-radius: 4px; border: 1px solid var(--border-subtle); white-space: nowrap; }
+        .total-label .unit { font-size: 10px; color: var(--text-tertiary); font-weight: 500; margin-left: 1px; }
+        .total-label .delta-mini { display: inline-block; font-size: 9px; font-weight: 600; margin-left: 4px; padding: 0 3px; border-radius: 2px; vertical-align: 1px; }
+        .delta-mini.up { color: var(--positive); background: rgba(78, 133, 106, 0.08); }
+        .delta-mini.down { color: var(--negative); background: rgba(198, 93, 23, 0.08); }
+        .bar-segment { width: 100%; border-top: 1px solid rgba(255,255,255,0.4); transition: height 0.4s cubic-bezier(0.16, 1, 0.3, 1), filter 0.15s ease; cursor: pointer; }
+        .bar-segment:hover { filter: brightness(1.1); outline: 2px solid rgba(232, 140, 0, 0.5); outline-offset: -2px; }
+        .year-label { font-weight: 600; font-size: 12px; color: var(--text-secondary); font-family: "SF Mono", monospace; margin-top: 8px; }
+
+        .legend { padding-top: 12px; display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
+        .legend-item { display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 500; color: var(--text-secondary); }
+        .color-dot { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+
+        /* ===== Tab 2: 相对变化 折线图 ===== */
+        .line-chart-wrap { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+        #lineChartSvg { flex: 1; width: 100%; min-height: 0; }
+        .line-tip { font-size: 10.5px; color: var(--text-muted); text-align: center; margin-top: 8px; font-style: italic; }
+
+        /* ===== Tab 3: 数据明细 ===== */
+        .data-table-wrap { flex: 1; overflow: auto; border: 1px solid var(--border-subtle); border-radius: 8px; }
+        table.data-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+        table.data-table th, table.data-table td { padding: 10px 14px; text-align: right; font-family: "SF Mono", monospace; font-feature-settings: "tnum" 1; }
+        table.data-table thead th { background: var(--bg-soft); color: var(--text-secondary); font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid var(--border-medium); position: sticky; top: 0; z-index: 1; }
+        table.data-table tbody td { border-bottom: 1px solid var(--border-subtle); color: var(--text-primary); font-weight: 500; }
+        table.data-table tbody td.row-label { text-align: left; font-family: -apple-system, "PingFang SC", sans-serif; color: var(--text-secondary); font-weight: 600; display: flex; align-items: center; gap: 8px; }
+        table.data-table tbody tr:hover td { background: var(--bg-soft); }
+        table.data-table tbody tr.total-row td { background: var(--accent-soft); color: var(--accent-hover); font-weight: 700; border-top: 2px solid var(--accent); }
+        table.data-table tbody tr.total-row td.row-label { color: var(--accent-hover); }
+        table.data-table .negative { color: var(--negative); }
+        table.data-table .positive { color: var(--positive); }
+
+        /* ===== Tab 4: 敏感度 (Tornado) ===== */
+        .tornado-wrap { flex: 1; padding: 16px 0; }
+        .tornado-row { display: grid; grid-template-columns: 160px 1fr; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px dashed var(--border-subtle); }
+        .tornado-row:last-child { border-bottom: none; }
+        .tornado-label { font-size: 12.5px; color: var(--text-secondary); font-weight: 500; }
+        .tornado-label .range { display: block; font-size: 10.5px; color: var(--text-muted); font-family: "SF Mono", monospace; margin-top: 2px; }
+        .tornado-track { position: relative; height: 28px; background: var(--bg-soft); border-radius: 4px; }
+        .tornado-bar { position: absolute; top: 4px; bottom: 4px; background: var(--accent); border-radius: 3px; opacity: 0.85; }
+        .tornado-bar.left { background: var(--c-dk-teal); }
+        .tornado-bar.right { background: var(--accent); }
+        .tornado-current-line { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--text-primary); z-index: 2; }
+        .tornado-current-label { position: absolute; top: -16px; transform: translateX(-50%); font-size: 9.5px; color: var(--text-secondary); font-family: "SF Mono", monospace; font-weight: 600; white-space: nowrap; }
+        .tornado-value-label { position: absolute; top: 50%; transform: translateY(-50%); font-size: 10.5px; font-family: "SF Mono", monospace; font-weight: 600; color: white; padding: 0 6px; pointer-events: none; }
+        .tornado-meta { font-size: 10.5px; color: var(--text-muted); text-align: center; margin-top: 16px; font-style: italic; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="section">
+            <div class="section-title">全局宏观假设</div>
+            <div class="control-group">
+                <div class="control-header"><label for="bomInput">存储BOM涨幅 ($)</label><span class="value-display" id="bomVal">50</span></div>
+                <input type="range" id="bomInput" min="0" max="200" value="50">
+                <div class="range-bounds"><span>$0</span><span>$200</span></div>
+            </div>
+            <div class="control-group">
+                <div class="control-header"><label for="multInput">成本-价格乘数</label><span class="value-display" id="multVal">1.8</span></div>
+                <input type="range" id="multInput" min="1.0" max="3.0" value="1.8" step="0.1">
+                <div class="range-bounds"><span>1.0x</span><span>3.0x</span></div>
+            </div>
+            <div class="control-group">
+                <div class="control-header"><label>年预期增长比例 (%)</label></div>
+                <div class="elasticity-grid" id="growthInputs"></div>
+            </div>
+            <div class="control-group">
+                <div class="control-header"><label for="rhoInput">存储涨幅年回落系数 ρ</label><span class="value-display" id="rhoVal">0.90</span></div>
+                <input type="range" id="rhoInput" min="0.5" max="1.0" value="0.9" step="0.05">
+                <div class="range-bounds"><span>0.5（快速消化）</span><span>1.0（永久）</span></div>
+            </div>
+            <div class="control-group">
+                <div class="control-header"><label for="thresholdInput">涨价容忍阈值 T (%)</label><span class="value-display" id="thresholdVal">5</span></div>
+                <input type="range" id="thresholdInput" min="0" max="30" value="5" step="1">
+                <div class="range-bounds"><span>0%（零容忍）</span><span>30%（高容忍）</span></div>
+            </div>
+
+            <div class="control-group">
+                <div class="control-header"><label for="delayInput">延迟率 (%)</label><span class="value-display" id="delayVal">25</span></div>
+                <input type="range" id="delayInput" min="0" max="60" value="25" step="5">
+                <div class="range-bounds"><span>0%（直接放弃）</span><span>60%（多数延迟）</span></div>
+            </div>
+            <div class="control-group">
+                <div class="control-header"><label for="delayYearsInput">延迟年数 L</label><span class="value-display" id="delayYearsVal">1</span></div>
+                <input type="range" id="delayYearsInput" min="1" max="3" value="1" step="1">
+                <div class="range-bounds"><span>1 年</span><span>3 年</span></div>
+            </div>
+            <div class="info-box">
+                <div class="info-title">变量含义</div>
+                <div class="info-row"><strong>存储BOM涨幅：</strong>2026年存储成本平均涨幅绝对值（$）</div>
+                <div class="info-row"><strong>成本-价格乘数：</strong>BOM成本传导到终端售价的倍数</div>
+                <div class="info-row"><strong>年预期增长比例：</strong>各年独立设定的整体市场增长率（含AI拉动等要素），逐年复利</div>
+                <div class="info-row"><strong>存储涨幅年回落系数 ρ：</strong>存储涨价随时间回落的速率。2027年涨幅 = ρ × 2026年涨幅。ρ=1 表示永久涨价</div>
+                <div class="info-row"><strong>涨价容忍阈值 T：</strong>终端涨幅 ≤ T 时用户视为不敏感；超过后仅对超出部分应用弹性。例: T=5%, 涨18% → 实际按 13% 计算弹性损失</div>
+                <div class="info-row"><strong>延迟率：</strong>弹性损失中，此比例进入延迟池 L 年后释放。释放时重新过当年的W矩阵和弹性，不再二次延迟</div>
+                <div class="info-row"><strong>延迟年数 L：</strong>延迟池释放间隔（年）。L=1 → 2026流失的25%在2027回归</div>
+                <div class="info-row"><strong>供给重分布(W矩阵)：</strong>涨价后产品跨段自动计算。例:ΔP=$90时B1产品90%挤入B2，10%留B1</div>
+                <div class="info-row"><strong>价格弹性系数：</strong>价格每变化1%，销量变化的百分比（恒弹性模型 Q ∝ P^ε）</div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">价格弹性系数</div>
+            <div class="elasticity-grid" id="elasticityInputs"></div>
+        </div>
+
+        <div class="notes-section">
+            <div class="section-title">战略备注</div>
+            <div class="storage-ref-box">
+                <div class="storage-ref-title">存储配置价格变化</div>
+                <ul class="storage-ref-list">
+                    <li data-bom="49"><span class="config">4+64 (UFS2.x+LP4x)</span><span class="delta">+$49</span></li>
+                    <li data-bom="91"><span class="config">8+128 (UFS4.x+LP5x)</span><span class="delta">+$91</span></li>
+                    <li data-bom="146"><span class="config">12+256 (UFS4.x+LP5x)</span><span class="delta">+$146</span></li>
+                </ul>
+                <div class="storage-ref-hint">点击任一行 → 自动套用 BOM 涨幅</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="header">
+            <div class="header-titles">
+                <h1>平板市场 5 年战略模拟看板 <span style="font-size:13px; color:var(--text-muted); font-weight:500;">v8</span></h1>
+                <p class="subtitle">恒弹性 + W矩阵供给重分布 + 容忍阈值 + 年回落系数 + 逐年增长率 + 延迟池</p>
+            </div>
+            <div class="header-actions">
+                <button class="baseline-btn" id="baselineBtn"><span class="icon">⊕</span><span id="baselineBtnText">保存为基准</span></button>
+            </div>
+        </div>
+        <div class="metrics-cards">
+            <div class="metric-card">
+                <h3>2025 基线总盘</h3>
+                <div class="value">147.49 M</div>
+            </div>
+            <div class="metric-card highlight">
+                <h3>2030 预测总盘</h3>
+                <div class="value" id="total2030">--</div>
+                <div class="meta" id="total2030Meta">--</div>
+            </div>
+            <div class="metric-card">
+                <h3>5年复合增长率（年化）</h3>
+                <div class="value" id="cagr">--</div>
+                <div class="meta" id="cagrMeta">--</div>
+            </div>
+            <div class="metric-card" id="baselineCard" style="display:none;">
+                <h3>vs 已存基准</h3>
+                <div class="value" id="baselineDelta">--</div>
+                <div class="meta" id="baselineDeltaPct">--</div>
+            </div>
+        </div>
+
+        <div class="content-card">
+            <div class="tabs">
+                <button class="tab active" data-tab="bars">销量结构</button>
+                <button class="tab" data-tab="lines">相对2025变化</button>
+                <button class="tab" data-tab="table">数据明细</button>
+                <button class="tab" data-tab="tornado">敏感度</button>
+                <button class="tab" data-tab="compare">对比分析</button>
+                <span class="tab-meta" id="tabMeta">单位: M台</span>
+            </div>
+
+            <div class="tab-panel active" data-panel="bars">
+                <div class="panel-header">
+                    <div class="panel-title">销量结构 5 年推演</div>
+                    <div class="panel-subtitle">堆叠柱图：颜色按价位段</div>
+                </div>
+                <div class="chart-area" id="chartArea"></div>
+                <div class="legend" id="legendArea"></div>
+            </div>
+
+            <div class="tab-panel" data-panel="lines">
+                <div class="panel-header">
+                    <div class="panel-title">各价位段相对 2025 变化 (%)</div>
+                    <div class="panel-subtitle">% Δ vs 2025 baseline · 一目了然看哪段受冲击最大</div>
+                </div>
+                <div class="line-chart-wrap">
+                    <svg id="lineChartSvg" viewBox="0 0 1000 470" preserveAspectRatio="xMidYMid meet"></svg>
+                </div>
+                <div id="lineLegend" class="legend" style="padding-top:8px;"></div>
+                <div class="line-tip">悬停坐标点查看具体数值 · 0% 横线代表 2025 基线</div>
+            </div>
+
+            <div class="tab-panel" data-panel="table">
+                <div class="panel-header">
+                    <div class="panel-title">数据明细表</div>
+                    <div class="panel-subtitle">9 段 × 6 年 销量预测（M台）+ 总和</div>
+                </div>
+                <div class="data-table-wrap">
+                    <table class="data-table" id="dataTable"></table>
+                </div>
+            </div>
+
+            <div class="tab-panel" data-panel="tornado">
+                <div class="panel-header">
+                    <div class="panel-title">敏感度分析（Tornado）</div>
+                    <div class="panel-subtitle">每个参数在其滑块范围内变化时，对 2030 总销量 的影响幅度（按影响排序）</div>
+                </div>
+                <div class="tornado-wrap" id="tornadoWrap"></div>
+                <div class="tornado-meta">条带越长 = 该参数对结果越敏感 · 黑线 = 当前设定下的预测值 · 改变其他参数会改变这条线的位置</div>
+            </div>
+        </div>
+
+        <div class="tab-panel" data-panel="compare">
+            <div class="panel-header">
+                <div class="panel-title">场景对比分析</div>
+                <div style="display:flex;gap:8px;align-items:center">
+                    <input type="text" id="scenarioName" placeholder="场景名称" style="width:120px;border:1px solid var(--border-medium);padding:5px 8px;border-radius:4px;font-size:12px;outline:none;">
+                    <button class="baseline-btn" id="addScenarioBtn" style="white-space:nowrap"><span class="icon">＋</span>添加当前参数</button>
+                    <button class="baseline-btn" id="clearScenariosBtn" style="white-space:nowrap"><span class="icon">✕</span>清空</button>
+                </div>
+            </div>
+            <div class="line-chart-wrap">
+                <svg id="compareChartSvg" viewBox="0 0 1000 420" preserveAspectRatio="xMidYMid meet"></svg>
+            </div>
+            <div id="compareLegend" class="legend" style="padding-top:8px;"></div>
+            <div id="compareInfo" style="font-size:11px;color:var(--text-muted);text-align:center;margin-top:4px;font-style:italic;">调整左侧参数后点击"添加当前参数"，每组参数生成一条年度总销量曲线</div>
+        </div>
+    </div>
+
+    <script>
+        const bands = [
+            { id: 'b1', name: '$0-100',   baseline: 8.51,  avgPrice: 50,   defElasticity: -2.0, color: 'var(--c-grey)',    cssColor: '#a8a9ad' },
+            { id: 'b2', name: '$100-200', baseline: 34.49, avgPrice: 150,  defElasticity: -1.6, color: 'var(--c-lt-teal)', cssColor: '#7ab6a2' },
+            { id: 'b3', name: '$200-300', baseline: 22.35, avgPrice: 250,  defElasticity: -1.3, color: 'var(--c-dk-teal)', cssColor: '#4e856a' },
+            { id: 'b4', name: '$300-400', baseline: 25.50, avgPrice: 350,  defElasticity: -1.1, color: 'var(--c-yellow)',  cssColor: '#f7c030' },
+            { id: 'b5', name: '$400-500', baseline: 17.53, avgPrice: 450,  defElasticity: -1.0, color: 'var(--c-orange)',  cssColor: '#e88c00' },
+            { id: 'b6', name: '$500-600', baseline: 10.52, avgPrice: 550,  defElasticity: -0.8, color: 'var(--c-rust)',    cssColor: '#c65d17' },
+            { id: 'b7', name: '$600-700', baseline: 8.25,  avgPrice: 650,  defElasticity: -0.5, color: '#9c470e',          cssColor: '#9c470e' },
+            { id: 'b8', name: '$700-800', baseline: 6.20,  avgPrice: 750,  defElasticity: -0.3, color: 'var(--c-dk-grey)', cssColor: '#4a4a4d' },
+            { id: 'b9', name: '$800+',    baseline: 14.14, avgPrice: 1000, defElasticity: -0.1, color: 'var(--c-black)',   cssColor: '#2c2c2e' }
+        ];
+
+        const years = [2025, 2026, 2027, 2028, 2029, 2030];
+        const baselineTotal = 147.49;
+
+        // 状态
+        let savedBaseline = null;
+        let scenarios = [];
+        const SC_COLORS = ['#e88c00','#4e856a','#c65d17','#7ab6a2','#f7c030','#9c470e','#4a4a4d','#2c2c2e','#a8a9ad','#1a73e8'];  // {bomInc, mult, growthRates, rho, elasticities, yearlyData}
+
+        // 元素
+        const bomInput = document.getElementById('bomInput');
+        const multInput = document.getElementById('multInput');
+        const rhoInput = document.getElementById('rhoInput');
+        const thresholdInput = document.getElementById('thresholdInput');
+        const delayInput = document.getElementById('delayInput');
+        const delayYearsInput = document.getElementById('delayYearsInput');
+        const elasticityGrid = document.getElementById('elasticityInputs');
+        const chartArea = document.getElementById('chartArea');
+        const legendArea = document.getElementById('legendArea');
+        const lineChartSvg = document.getElementById('lineChartSvg');
+        const dataTable = document.getElementById('dataTable');
+        const tornadoWrap = document.getElementById('tornadoWrap');
+        const baselineBtn = document.getElementById('baselineBtn');
+
+        // ============ 核心计算（纯函数，便于敏感度分析复用）============
+        // P0 修复：
+        //  1. 使用恒弹性模型 Q = baseline × (P/P0)^ε，价格变化通过指数表达，避免线性弹性在大冲击下崩溃
+        //  2. AI增长（每年复利）和价格冲击（一次性 level shift + ρ衰减）分离，避免冲击被错误地复利5次
+        //  3. 当 multiplier 数学上为负时，恒弹性模型自然给出正数（指数函数）
+        function computeYearly(params) {
+            const { bomInc, mult, growthRates, rho, threshold, elasticities, delayShare, delayYears } = params;
+            // 价位段边界（B9 上界 1e10 = 无穷）
+            const BL = [0, 100, 200, 300, 400, 500, 600, 700, 800];
+            const BU = [100, 200, 300, 400, 500, 600, 700, 800, 1e10];
+            const BW = BU.map((u, i) => u - BL[i]);
+            const delayPool = {};
+            const yearAcc = years.map(y => ({ year: y, segs: {} }));
+
+            years.forEach((year, idx) => {
+                // Step 0: 终端涨价 ΔP (含 ρ 衰减)
+                const deltaP = idx === 0 ? 0 : bomInc * Math.pow(rho, idx - 1) * mult;
+
+                // Step 1: W 矩阵（供给重分布）
+                // W[i][j] = 原段i产品涨价后落入段j的比例
+                const W = [];
+                for (let i = 0; i < 9; i++) {
+                    W[i] = [];
+                    for (let j = 0; j < 9; j++) {
+                        const nL = BL[i] + deltaP;
+                        const nU = BU[i] + deltaP;
+                        const overlap = Math.max(0, Math.min(nU, BU[j]) - Math.max(nL, BL[j]));
+                        W[i][j] = BW[i] > 0 ? overlap / BW[i] : (i === j ? 1 : 0);
+                    }
+                }
+
+                // Step 2: 弹性（按原始段的 ε 和 avgPrice 计算 dr）
+                let aiCompound = 1;
+                for (let gi = 0; gi < idx; gi++) aiCompound *= (1 + (growthRates[gi] || 0));
+                const N = [];   // 自然需求
+                const dr = [];  // 需求留存率
+                bands.forEach((band, i) => {
+                    N[i] = band.baseline * aiCompound;
+                    if (idx === 0 || deltaP === 0) {
+                        dr[i] = 1.0;
+                    } else {
+                        const rawPct = deltaP / band.avgPrice;
+                        const effPct = Math.max(0, rawPct - threshold);
+                        dr[i] = Math.pow(1 + effPct, elasticities[band.id]);
+                    }
+                });
+
+                // Step 3: 常规流 → 目标段 j 的销量 = Σ_i N_i × dr_i × W[i][j]
+                const regularFlow = new Array(9).fill(0);
+                for (let i = 0; i < 9; i++) {
+                    for (let j = 0; j < 9; j++) {
+                        regularFlow[j] += N[i] * dr[i] * W[i][j];
+                    }
+                }
+
+                // Step 4: 延迟释放（当年 W 和 dr，用原始段弹性，不二次延迟）
+                const releases = delayPool[idx] || {};
+                const delayedFlow = new Array(9).fill(0);
+                for (let i = 0; i < 9; i++) {
+                    const dv = releases[bands[i].id] || 0;
+                    if (dv > 0) {
+                        for (let j = 0; j < 9; j++) {
+                            delayedFlow[j] += dv * dr[i] * W[i][j];
+                        }
+                    }
+                }
+
+                // Step 5: 延迟入池（当年弹性损失 × delayShare → T+L 年释放）
+                for (let i = 0; i < 9; i++) {
+                    const loss = N[i] * (1 - dr[i]);
+                    const dlyVol = loss * delayShare;
+                    const delIdx = idx + delayYears;
+                    if (delIdx < years.length && dlyVol > 0) {
+                        if (!delayPool[delIdx]) delayPool[delIdx] = {};
+                        delayPool[delIdx][bands[i].id] = (delayPool[delIdx][bands[i].id] || 0) + dlyVol;
+                    }
+                }
+
+                // 合成
+                bands.forEach((band, i) => {
+                    yearAcc[idx].segs[band.id] = {
+                        ...band,
+                        volume: Math.max(0, regularFlow[i] + delayedFlow[i])
+                    };
+                });
+            });
+
+            return yearAcc.map(yd => {
+                const segments = bands.map(b => yd.segs[b.id]);
+                const total = segments.reduce((s, x) => s + x.volume, 0);
+                return { year: yd.year, total, segments };
+            });
+        }
+
+        function getCurrentParams() {
+            const elasticities = {};
+            bands.forEach(b => {
+                elasticities[b.id] = parseFloat(document.getElementById(`elas_${b.id}`).value) || 0;
+            });
+            return {
+                bomInc: parseFloat(bomInput.value) || 0,
+                mult: parseFloat(multInput.value) || 0,
+                growthRates: [2026,2027,2028,2029,2030].map(y => (parseFloat(document.getElementById('gr_'+y).value)||0)/100),
+                rho: parseFloat(rhoInput.value) || 1.0,
+                threshold: (parseFloat(thresholdInput.value) || 0) / 100,
+                delayShare: (parseFloat(delayInput.value) || 0) / 100,
+                delayYears: parseInt(delayYearsInput.value) || 1,
+                elasticities
+            };
+        }
+
+        // ============ Tab 切换 ============
+        document.querySelectorAll('.tab').forEach(t => {
+            t.addEventListener('click', () => {
+                const tabName = t.dataset.tab;
+                document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x === t));
+                document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.dataset.panel === tabName));
+                updateDashboard();  // 重渲染当前 tab
+            });
+        });
+
+        // ============ UI 初始化 ============
+        function initUI() {
+            bands.forEach(band => {
+                const row = document.createElement('div');
+                row.className = 'elasticity-row';
+                row.innerHTML = `<span class="band-label"><span class="band-dot" style="background:${band.color}"></span>${band.name}</span><input type="number" id="elas_${band.id}" value="${band.defElasticity}" step="0.1">`;
+                elasticityGrid.appendChild(row);
+                const inputEl = document.getElementById(`elas_${band.id}`);
+                inputEl.addEventListener('input', updateDashboard);
+                inputEl.addEventListener('change', updateDashboard);
+
+                const leg = document.createElement('div');
+                leg.className = 'legend-item';
+                leg.innerHTML = `<div class="color-dot" style="background:${band.color}"></div>${band.name}`;
+                legendArea.appendChild(leg);
+            });
+
+            // 年增长率网格
+            const grGrid = document.getElementById('growthInputs');
+            [2026,2027,2028,2029,2030].forEach(y => {
+                const row = document.createElement('div');
+                row.className = 'elasticity-row';
+                row.innerHTML = '<span class="band-label">' + y + '</span><input type="number" id="gr_' + y + '" value="15" step="1" style="width:56px"> <span style="font-size:11px;color:var(--text-muted)">%</span>';
+                grGrid.appendChild(row);
+                const inp = document.getElementById('gr_' + y);
+                inp.addEventListener('input', updateDashboard);
+                inp.addEventListener('change', updateDashboard);
+            });
+
+            // 存储参考可点击
+            document.querySelectorAll('.storage-ref-list li').forEach(li => {
+                li.addEventListener('click', () => {
+                    const bom = parseInt(li.dataset.bom);
+                    bomInput.value = bom;
+                    document.querySelectorAll('.storage-ref-list li').forEach(x => x.classList.toggle('active', x === li));
+                    updateDashboard();
+                });
+            });
+
+            // 滑块 → 更新
+            [bomInput, multInput, rhoInput, thresholdInput, delayInput, delayYearsInput].forEach(input => {
+                input.addEventListener('input', () => {
+                    document.querySelectorAll('.storage-ref-list li').forEach(x => x.classList.remove('active'));
+                    updateDashboard();
+                });
+            });
+
+            // 场景对比
+            document.getElementById('addScenarioBtn').addEventListener('click', () => {
+                const params = getCurrentParams();
+                const data = computeYearly(params);
+                const nameInput = document.getElementById('scenarioName');
+                const name = nameInput.value.trim() || ('场景' + (scenarios.length + 1));
+                scenarios.push({ name, params, data });
+                nameInput.value = '';
+                updateDashboard();
+            });
+            document.getElementById('clearScenariosBtn').addEventListener('click', () => {
+                scenarios = [];
+                updateDashboard();
+            });
+
+            // 保存基准
+            baselineBtn.addEventListener('click', () => {
+                if (savedBaseline === null) {
+                    const params = getCurrentParams();
+                    savedBaseline = { ...params, yearlyData: computeYearly(params) };
+                    baselineBtn.classList.add('has-baseline');
+                    document.getElementById('baselineBtnText').textContent = '清除基准';
+                    document.getElementById('baselineCard').style.display = '';
+                } else {
+                    savedBaseline = null;
+                    baselineBtn.classList.remove('has-baseline');
+                    document.getElementById('baselineBtnText').textContent = '保存为基准';
+                    document.getElementById('baselineCard').style.display = 'none';
+                }
+                updateDashboard();
+            });
+        }
+
+        // ============ 主更新 ============
+        function updateDashboard() {
+            const params = getCurrentParams();
+            document.getElementById('bomVal').textContent = params.bomInc;
+            document.getElementById('multVal').textContent = params.mult.toFixed(1);
+            document.getElementById('rhoVal').textContent = params.rho.toFixed(2);
+            document.getElementById('thresholdVal').textContent = (params.threshold * 100).toFixed(0);
+            document.getElementById('delayVal').textContent = (params.delayShare * 100).toFixed(0);
+            document.getElementById('delayYearsVal').textContent = params.delayYears;
+
+            const yearlyData = computeYearly(params);
+            const total2030 = yearlyData[yearlyData.length - 1].total;
+
+            // KPI 卡更新
+            document.getElementById('total2030').textContent = total2030.toFixed(2) + ' M';
+            const totalDelta2030 = total2030 - baselineTotal;
+            const totalDelta2030Pct = (total2030 / baselineTotal - 1) * 100;
+            const total2030MetaEl = document.getElementById('total2030Meta');
+            total2030MetaEl.textContent = `vs 2025: ${totalDelta2030 >= 0 ? '+' : ''}${totalDelta2030.toFixed(1)}M (${totalDelta2030Pct >= 0 ? '+' : ''}${totalDelta2030Pct.toFixed(1)}%)`;
+            total2030MetaEl.className = 'meta ' + (totalDelta2030 >= 0 ? 'delta-positive' : 'delta-negative');
+
+            const cagr = (Math.pow(total2030 / baselineTotal, 1/5) - 1) * 100;
+            document.getElementById('cagr').textContent = (cagr > 0 ? '+' : '') + cagr.toFixed(2) + '%';
+            document.getElementById('cagr').style.color = cagr >= 0 ? 'var(--positive)' : 'var(--negative)';
+            document.getElementById('cagrMeta').textContent = `2025 → 2030`;
+
+            // baseline 比较卡
+            if (savedBaseline) {
+                const baseline2030 = savedBaseline.yearlyData[savedBaseline.yearlyData.length - 1].total;
+                const delta = total2030 - baseline2030;
+                const deltaPct = (total2030 / baseline2030 - 1) * 100;
+                document.getElementById('baselineDelta').textContent = (delta >= 0 ? '+' : '') + delta.toFixed(2) + ' M';
+                document.getElementById('baselineDelta').style.color = delta >= 0 ? 'var(--positive)' : 'var(--negative)';
+                document.getElementById('baselineDeltaPct').textContent = `基准: ${baseline2030.toFixed(2)}M (${deltaPct >= 0 ? '+' : ''}${deltaPct.toFixed(2)}%)`;
+            }
+
+            // 渲染当前激活 tab
+            const activeTab = document.querySelector('.tab.active').dataset.tab;
+            if (activeTab === 'bars') renderBars(yearlyData);
+            else if (activeTab === 'lines') renderLines(yearlyData);
+            else if (activeTab === 'table') renderTable(yearlyData);
+            else if (activeTab === 'tornado') renderTornado(params);
+            else if (activeTab === 'compare') renderCompare();
+        }
+
+        // ============ Tab 1: 堆叠柱 ============
+        function renderBars(yearlyData) {
+            chartArea.innerHTML = '';
+            const maxVal = Math.max(...yearlyData.map(d => d.total), 1);
+            const yMax = Math.ceil(maxVal / 50) * 50 || 50;
+
+            // Y 轴
+            const yAxis = document.createElement('div');
+            yAxis.className = 'y-axis-labels';
+            for (let i = 4; i >= 0; i--) {
+                const tick = document.createElement('span');
+                tick.textContent = (yMax * i / 4).toFixed(0) + 'M';
+                yAxis.appendChild(tick);
+            }
+            chartArea.appendChild(yAxis);
+
+            const baselineYearly = savedBaseline ? savedBaseline.yearlyData : null;
+
+            yearlyData.forEach((data, idx) => {
+                const group = document.createElement('div');
+                group.className = 'bar-group';
+
+                // 顶部累计销量标签（突出显示在条形图顶端）
+                const totalLabel = document.createElement('div');
+                totalLabel.className = 'total-label';
+                let labelHtml = `${data.total.toFixed(1)}<span class="unit">M</span>`;
+                if (baselineYearly) {
+                    const bv = baselineYearly[idx].total;
+                    const dlt = data.total - bv;
+                    const dltPct = (data.total / bv - 1) * 100;
+                    if (Math.abs(dltPct) > 0.05) {
+                        labelHtml += `<span class="delta-mini ${dlt >= 0 ? 'up' : 'down'}">${dlt >= 0 ? '+' : ''}${dltPct.toFixed(1)}%</span>`;
+                    }
+                }
+                totalLabel.innerHTML = labelHtml;
+                group.appendChild(totalLabel);
+
+                // 堆叠
+                const stack = document.createElement('div');
+                stack.className = 'stack-container';
+                stack.style.height = (data.total / yMax * 88) + '%';
+                const segReversed = [...data.segments].reverse();
+                segReversed.forEach(seg => {
+                    if (seg.volume > 0) {
+                        const segEl = document.createElement('div');
+                        segEl.className = 'bar-segment';
+                        segEl.style.backgroundColor = seg.color;
+                        segEl.style.height = (seg.volume / data.total * 100) + '%';
+                        segEl.title = `【${seg.name}】 ${data.year}\n销量: ${seg.volume.toFixed(2)} M\n占比: ${(seg.volume / data.total * 100).toFixed(1)}%`;
+                        stack.appendChild(segEl);
+                    }
+                });
+                group.appendChild(stack);
+
+                // 年标签
+                const yearLabel = document.createElement('div');
+                yearLabel.className = 'year-label';
+                yearLabel.textContent = data.year;
+                group.appendChild(yearLabel);
+
+                chartArea.appendChild(group);
+            });
+        }
+
+        // ============ Tab 2: 相对变化折线图 ============
+        function renderLines(yearlyData) {
+            const baselineByBand = {};
+            yearlyData[0].segments.forEach(s => baselineByBand[s.id] = s.volume);
+
+            // 计算每段每年的 % 变化
+            const lineData = bands.map(band => {
+                return {
+                    band,
+                    points: yearlyData.map((yd, idx) => {
+                        const seg = yd.segments.find(s => s.id === band.id);
+                        const pct = (seg.volume / baselineByBand[band.id] - 1) * 100;
+                        return { year: yd.year, pct };
+                    })
+                };
+            });
+
+            // 计算 y 轴范围
+            const allPcts = lineData.flatMap(d => d.points.map(p => p.pct));
+            let yMin = Math.min(...allPcts, -10);
+            let yMax = Math.max(...allPcts, 10);
+            const yRange = yMax - yMin;
+            yMin -= yRange * 0.05;
+            yMax += yRange * 0.1;
+
+            // SVG 坐标
+            const W = 1000, H = 480;
+            const padL = 60, padR = 40, padT = 20, padB = 50;
+            const plotW = W - padL - padR;
+            const plotH = H - padT - padB;
+
+            const xScale = idx => padL + (idx / (years.length - 1)) * plotW;
+            const yScale = pct => padT + (1 - (pct - yMin) / (yMax - yMin)) * plotH;
+
+            // 网格线
+            let svg = '';
+            const ySteps = 5;
+            for (let i = 0; i <= ySteps; i++) {
+                const pct = yMin + (yMax - yMin) * i / ySteps;
+                const y = yScale(pct);
+                svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--border-subtle)" stroke-width="1" stroke-dasharray="${i === ySteps || pct === 0 ? '0' : '2,3'}"/>`;
+                svg += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="var(--text-muted)" font-family="monospace">${pct.toFixed(0)}%</text>`;
+            }
+            // 0% 强调线
+            if (yMin <= 0 && yMax >= 0) {
+                const y0 = yScale(0);
+                svg += `<line x1="${padL}" y1="${y0}" x2="${W - padR}" y2="${y0}" stroke="var(--text-secondary)" stroke-width="1.5"/>`;
+            }
+
+            // X 轴标签
+            years.forEach((y, idx) => {
+                const x = xScale(idx);
+                svg += `<text x="${x}" y="${H - padB + 20}" text-anchor="middle" font-size="11.5" fill="var(--text-secondary)" font-family="monospace">${y}</text>`;
+            });
+
+            // 折线 + 节点
+            lineData.forEach(d => {
+                const pathPts = d.points.map((p, idx) => `${idx === 0 ? 'M' : 'L'}${xScale(idx)},${yScale(p.pct)}`).join(' ');
+                svg += `<path d="${pathPts}" stroke="${d.band.cssColor}" stroke-width="2" fill="none" opacity="0.9"/>`;
+                d.points.forEach((p, idx) => {
+                    svg += `<circle cx="${xScale(idx)}" cy="${yScale(p.pct)}" r="3.5" fill="${d.band.cssColor}" stroke="white" stroke-width="1.5"><title>${d.band.name} · ${p.year} · ${p.pct >= 0 ? '+' : ''}${p.pct.toFixed(1)}%</title></circle>`;
+                });
+            });
+
+            lineChartSvg.innerHTML = svg;
+
+            // HTML图例（不受SVG缩放影响）
+            let lgHtml = '';
+            lineData.forEach(d => {
+                lgHtml += '<div class="legend-item"><div class="color-dot" style="background:' + d.band.cssColor + '"></div>' + d.band.name + '</div>';
+            });
+            document.getElementById('lineLegend').innerHTML = lgHtml;
+        }
+
+        // ============ Tab 3: 数据表 ============
+        function renderTable(yearlyData) {
+            let html = '<thead><tr><th class="row-label" style="text-align:left">价位段 / 年份</th>';
+            yearlyData.forEach(d => html += `<th>${d.year}</th>`);
+            html += '<th>vs 2025</th></tr></thead><tbody>';
+
+            // 各价位段
+            bands.forEach(band => {
+                const baseline = yearlyData[0].segments.find(s => s.id === band.id).volume;
+                html += `<tr><td class="row-label"><span class="band-dot" style="background:${band.color}"></span>${band.name}</td>`;
+                yearlyData.forEach(d => {
+                    const seg = d.segments.find(s => s.id === band.id);
+                    html += `<td>${seg.volume.toFixed(2)}</td>`;
+                });
+                const last = yearlyData[yearlyData.length - 1].segments.find(s => s.id === band.id).volume;
+                const pct = (last / baseline - 1) * 100;
+                html += `<td class="${pct >= 0 ? 'positive' : 'negative'}">${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%</td></tr>`;
+            });
+
+            // 总计
+            html += `<tr class="total-row"><td class="row-label">Total</td>`;
+            yearlyData.forEach(d => html += `<td>${d.total.toFixed(2)}</td>`);
+            const totalLastPct = (yearlyData[yearlyData.length - 1].total / yearlyData[0].total - 1) * 100;
+            html += `<td class="${totalLastPct >= 0 ? 'positive' : 'negative'}">${totalLastPct >= 0 ? '+' : ''}${totalLastPct.toFixed(1)}%</td>`;
+            html += `</tr></tbody>`;
+            dataTable.innerHTML = html;
+        }
+
+        // ============ Tab 4: 敏感度（Tornado）============
+        function renderTornado(currentParams) {
+            const currentTotal2030 = computeYearly(currentParams)[5].total;
+
+            // 4 个全局参数 + 弹性整体放大/缩小
+            const paramSpecs = [
+                { name: '存储BOM涨幅', key: 'bomInc', min: 0, max: 200, fmt: v => `$${v.toFixed(0)}` },
+                { name: '成本-价格乘数', key: 'mult', min: 1.0, max: 3.0, fmt: v => `${v.toFixed(1)}x` },
+                { name: '增长率整体缩放', key: '_growthScale', min: 0, max: 2.0, fmt: v => `${v.toFixed(1)}×` },
+                { name: '存储涨幅年回落系数 ρ', key: 'rho', min: 0.5, max: 1.0, fmt: v => v.toFixed(2) },
+                { name: '涨价容忍阈值 T', key: 'threshold', min: 0, max: 0.30, fmt: v => `${(v*100).toFixed(0)}%` },
+                { name: '延迟率', key: 'delayShare', min: 0, max: 0.60, fmt: v => `${(v*100).toFixed(0)}%` },
+                { name: '延迟年数 L', key: 'delayYears', min: 1, max: 3, fmt: v => `${v.toFixed(0)}年` },
+                { name: '弹性整体缩放', key: '_elasScale', min: 0.5, max: 2.0, fmt: v => `${v.toFixed(1)}×默认` }
+            ];
+
+            const results = paramSpecs.map(spec => {
+                let lowParams, highParams;
+                if (spec.key === '_elasScale') {
+                    const scaleElas = (s) => { const e = {}; bands.forEach(b => e[b.id] = currentParams.elasticities[b.id] * s); return e; };
+                    lowParams = { ...currentParams, elasticities: scaleElas(spec.min) };
+                    highParams = { ...currentParams, elasticities: scaleElas(spec.max) };
+                } else if (spec.key === '_growthScale') {
+                    lowParams = { ...currentParams, growthRates: currentParams.growthRates.map(r => r * spec.min) };
+                    highParams = { ...currentParams, growthRates: currentParams.growthRates.map(r => r * spec.max) };
+                } else {
+                    lowParams = { ...currentParams, [spec.key]: spec.min };
+                    highParams = { ...currentParams, [spec.key]: spec.max };
+                }
+                const lowTotal = computeYearly(lowParams)[5].total;
+                const highTotal = computeYearly(highParams)[5].total;
+                return {
+                    name: spec.name,
+                    rangeLabel: `${spec.fmt(spec.min)} ↔ ${spec.fmt(spec.max)}`,
+                    lowTotal,
+                    highTotal,
+                    swing: Math.abs(highTotal - lowTotal),
+                    minVal: Math.min(lowTotal, highTotal),
+                    maxVal: Math.max(lowTotal, highTotal),
+                    lowIsLow: lowTotal < highTotal
+                };
+            });
+
+            results.sort((a, b) => b.swing - a.swing);
+
+            // 整体范围（用于缩放所有 bar）
+            const allMins = results.map(r => r.minVal);
+            const allMaxs = results.map(r => r.maxVal);
+            const xMin = Math.min(...allMins, currentTotal2030);
+            const xMax = Math.max(...allMaxs, currentTotal2030);
+            const xRange = Math.max(xMax - xMin, 1);
+
+            const pct = v => ((v - xMin) / xRange) * 100;
+
+            let html = '';
+            results.forEach(r => {
+                const leftPct = pct(r.minVal);
+                const widthPct = pct(r.maxVal) - leftPct;
+                const currentLinePct = pct(currentTotal2030);
+                const lowSide = r.lowIsLow;
+                html += `
+                    <div class="tornado-row">
+                        <div class="tornado-label">
+                            ${r.name}
+                            <span class="range">${r.rangeLabel} · Δ ${r.swing.toFixed(1)}M</span>
+                        </div>
+                        <div class="tornado-track">
+                            <div class="tornado-bar ${lowSide ? 'left' : 'right'}" style="left:${leftPct}%; width:${widthPct}%;"></div>
+                            <div class="tornado-current-line" style="left:${currentLinePct}%;">
+                                <div class="tornado-current-label">当前 ${currentTotal2030.toFixed(1)}M</div>
+                            </div>
+                            <div class="tornado-value-label" style="left:${leftPct}%; transform:translate(4px,-50%);">${r.minVal.toFixed(0)}M</div>
+                            <div class="tornado-value-label" style="left:${leftPct + widthPct}%; transform:translate(calc(-100% - 4px),-50%);">${r.maxVal.toFixed(0)}M</div>
+                        </div>
+                    </div>
+                `;
+            });
+            tornadoWrap.innerHTML = html;
+        }
+
+        function renderCompare() {
+            const svgEl = document.getElementById('compareChartSvg');
+            const lgEl = document.getElementById('compareLegend');
+            if (scenarios.length === 0) {
+                svgEl.innerHTML = '<text x="500" y="210" text-anchor="middle" font-size="14" fill="var(--text-muted)">尚无场景 — 调整参数后点击"添加当前参数"</text>';
+                lgEl.innerHTML = '';
+                return;
+            }
+            const W = 1000, H = 420, pL = 65, pR = 30, pT = 20, pB = 40;
+            const pW = W - pL - pR, pH = H - pT - pB;
+            let yMin = Infinity, yMax = -Infinity;
+            scenarios.forEach(s => s.data.forEach(d => { yMin = Math.min(yMin, d.total); yMax = Math.max(yMax, d.total); }));
+            const yPad = (yMax - yMin) * 0.1 || 10;
+            yMin = Math.max(0, yMin - yPad); yMax += yPad;
+            const xS = i => pL + (i / (years.length - 1)) * pW;
+            const yS = v => pT + (1 - (v - yMin) / (yMax - yMin)) * pH;
+            let svg = '';
+            for (let i = 0; i <= 4; i++) {
+                const v = yMin + (yMax - yMin) * i / 4;
+                const y = yS(v);
+                svg += '<line x1="'+pL+'" y1="'+y+'" x2="'+(W-pR)+'" y2="'+y+'" stroke="var(--border-subtle)" stroke-width="1" stroke-dasharray="2,3"/>';
+                svg += '<text x="'+(pL-8)+'" y="'+(y+4)+'" text-anchor="end" font-size="11" fill="var(--text-muted)" font-family="monospace">'+v.toFixed(0)+'M</text>';
+            }
+            years.forEach((y, i) => {
+                svg += '<text x="'+xS(i)+'" y="'+(H-pB+22)+'" text-anchor="middle" font-size="11.5" fill="var(--text-secondary)" font-family="monospace">'+y+'</text>';
+            });
+            scenarios.forEach((s, si) => {
+                const c = SC_COLORS[si % SC_COLORS.length];
+                const pts = s.data.map((d, i) => (i===0?'M':'L')+xS(i)+','+yS(d.total)).join(' ');
+                svg += '<path d="'+pts+'" stroke="'+c+'" stroke-width="2.5" fill="none"/>';
+                s.data.forEach((d, i) => {
+                    svg += '<circle cx="'+xS(i)+'" cy="'+yS(d.total)+'" r="4" fill="'+c+'" stroke="white" stroke-width="1.5"><title>'+s.name+' · '+d.year+' · '+d.total.toFixed(1)+'M</title></circle>';
+                    if (i === s.data.length - 1) {
+                        svg += '<text x="'+(xS(i)+8)+'" y="'+(yS(d.total)+4)+'" font-size="10" fill="'+c+'" font-weight="600">'+d.total.toFixed(0)+'M</text>';
+                    }
+                });
+            });
+            svgEl.innerHTML = svg;
+            let lg = '';
+            scenarios.forEach((s, si) => {
+                const c = SC_COLORS[si % SC_COLORS.length];
+                lg += '<div class="legend-item"><div class="color-dot" style="background:'+c+'"></div>'+s.name+' → 2030: '+s.data[5].total.toFixed(1)+'M</div>';
+            });
+            lgEl.innerHTML = lg;
+        }
+
+        initUI();
+        updateDashboard();
+    </script>
+</body>
+</html>
